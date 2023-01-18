@@ -110,7 +110,7 @@ public class MainController {
 ```
 hello there! UTF-8 ?? ???????? ?
 ```
-### Sources:
+### Sources
 * [zetcode.com: Three basic approaches to configure a Spring web application](https://zetcode.com/articles/springwebfirst/)
 * [baeldung.com: web.xml vs Initializer](https://www.baeldung.com/spring-xml-vs-java-config)
 
@@ -122,8 +122,8 @@ import org.springframework.context.annotation.Bean;
 // ...
 @Bean
 InternalResourceViewResolver internalResourceViewResolver() {
-	var resolver = new InternalResourceViewResolver("/WEB-INF/jsp/", ".jsp");
-	// resolver.setViewNames("*.jsp");
+	var resolver = new InternalResourceViewResolver("/WEB-INF/jsp/", "");
+	resolver.setViewNames("*.jsp");
 	return resolver;
 }
 ```
@@ -132,7 +132,7 @@ InternalResourceViewResolver internalResourceViewResolver() {
 @GetMapping("/jsp")
 public String greetJsp(ModelMap model) {
 	model.put("msg", "jsp сообщение 🪂");
-	return "greeting";
+	return "greeting.jsp";
 }
 ```
 3. Create `.\src\main\webapp\WEB-INF\jsp\greeting.jsp`:
@@ -150,3 +150,73 @@ public String greetJsp(ModelMap model) {
 4. Visit `http://localhost:8080/jsp`.
 ### Sources
 * [Spring Reference: Web on Servlet Stack - JSP and JSTL](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-view-jsp)
+
+# Thymeleaf
+1. Add this dependency to `pom.xml`:
+```xml
+<dependency>
+	<groupId>org.thymeleaf</groupId>
+	<artifactId>thymeleaf-spring6</artifactId>
+	<version>3.1.1.RELEASE</version>
+</dependency>
+```
+2. Add this beans to `WebConfig.java`:
+```java
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver;
+import org.thymeleaf.spring6.view.ThymeleafViewResolver;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.thymeleaf.templatemode.TemplateMode;
+// ...
+@Autowired
+private ApplicationContext applicationContext;
+@Bean
+public SpringResourceTemplateResolver templateResolver(){
+	var templateResolver = new SpringResourceTemplateResolver();
+	templateResolver.setApplicationContext(this.applicationContext);
+	templateResolver.setPrefix("/WEB-INF/thy/");
+	templateResolver.setSuffix(".html");
+	templateResolver.setCacheable(false);
+	return templateResolver;
+}
+
+@Bean
+public SpringTemplateEngine templateEngine(){
+	var templateEngine = new SpringTemplateEngine();
+	templateEngine.setTemplateResolver(templateResolver());
+	templateEngine.setEnableSpringELCompiler(true);
+	return templateEngine;
+}
+@Bean
+public ThymeleafViewResolver viewResolver(){
+	var viewResolver = new ThymeleafViewResolver();
+	viewResolver.setTemplateEngine(templateEngine());
+	viewResolver.setCharacterEncoding("UTF-8");
+	// viewResolver.setOrder(1);
+	// viewResolver.setViewNames(new String[] {".html", ".xhtml"});
+	return viewResolver;
+}
+```
+3. Add this method to `MainController.java`:
+```java
+@GetMapping("/thy")
+public String greetThy(ModelMap model) {
+	model.put("msg", "прыгает через ленивую собаку🐶");
+	return "hello.html";
+}
+```
+4. Create `.\src\main\webapp\WEB-INF\thy\hello.html`:
+```html
+<html xmlns:th="http://www.thymeleaf.org">
+	<head>
+		<title>Welcome</title>
+	</head>
+	<body>
+		🦊The quick brown fox <label th:text="${msg}"></label>
+	</body>
+</html>
+```
+5. Visit `http://localhost:8080/thy`.
+### Sources
+* [thymeleaf.org: Tutorial: Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.0/thymeleafspring.html)
