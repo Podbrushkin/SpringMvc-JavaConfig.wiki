@@ -113,3 +113,40 @@ hello there! UTF-8 ?? ???????? ?
 ### Sources:
 * [zetcode.com: Three basic approaches to configure a Spring web application](https://zetcode.com/articles/springwebfirst/)
 * [baeldung.com: web.xml vs Initializer](https://www.baeldung.com/spring-xml-vs-java-config)
+
+# JSP
+1. Add this bean to `WebConfig.java`:
+```java
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
+import org.springframework.context.annotation.Bean;
+// ...
+@Bean
+InternalResourceViewResolver internalResourceViewResolver() {
+	var resolver = new InternalResourceViewResolver("/WEB-INF/jsp/", ".jsp");
+	// resolver.setViewNames("*.jsp");
+	return resolver;
+}
+```
+2. Add this method to `MainController.java`:
+```java
+@GetMapping("/jsp")
+public String greetJsp(ModelMap model) {
+	model.put("msg", "jsp сообщение 🪂");
+	return "greeting";
+}
+```
+3. Create `.\src\main\webapp\WEB-INF\jsp\greeting.jsp`:
+```html
+<%@page pageEncoding="UTF-8" %>
+<html>
+	<head>
+		<title>Welcome</title>
+	</head>
+	<body>
+		<p>🚀 This is a complete ${msg}.</p>
+	</body>
+</html>
+```
+4. Visit `http://localhost:8080/jsp`.
+### Sources
+* [Spring Reference: Web on Servlet Stack - JSP and JSTL](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-view-jsp)
