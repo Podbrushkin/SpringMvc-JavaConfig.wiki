@@ -220,3 +220,32 @@ public String greetThy(ModelMap model) {
 5. Visit `http://localhost:8080/thy`.
 ### Sources
 * [thymeleaf.org: Tutorial: Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.0/thymeleafspring.html)
+
+# CSS
+1. Add this method to `WebConfig.java`:
+```java
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+\\ ...
+@Override
+public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    registry.addResourceHandler("/resources/**")
+        .addResourceLocations("/resources/", "classpath:/static/");
+}
+```
+2. Create `src\main\webapp\resources\css\styles.css`:
+```css
+body {
+	background-color: LightGrey;
+}
+```
+3. To your `greeting.jsp`/`<html>/<head>` page add this line:
+```html
+<link rel="stylesheet" href="/resources/css/styles.css" />
+```
+3. To your `hello.html`/`<html>/<head>` page add this line:
+```html
+<link rel="stylesheet" th:href="@{/resources/css/styles.css}" />
+```
+### Sources
+* [Spring Reference: Static resources](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-config-static-resources)
+* [baeldung: Serve Static Resources with Spring](https://www.baeldung.com/spring-mvc-static-resources)
