@@ -246,6 +246,81 @@ body {
 ```html
 <link rel="stylesheet" th:href="@{/resources/css/styles.css}" />
 ```
+Now background of these pages will turn to grey.
 ### Sources
 * [Spring Reference: Static resources](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-config-static-resources)
 * [baeldung: Serve Static Resources with Spring](https://www.baeldung.com/spring-mvc-static-resources)
+
+# Spring Security
+1. Add these dependencies to your `pom.xml`:
+```xml
+<spring-security.version>6.0.1</spring-security.version>
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-web</artifactId>
+	<version>${spring-security.version}</version>
+</dependency>
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-config</artifactId>
+	<version>${spring-security.version}</version>
+</dependency>
+```
+2. Create `.\src\main\java\myapp\security\SecurityInitialization.java`:
+```java
+package myapp.security;
+
+import org.springframework.security.web.context.*;
+
+public class SecurityInitialization extends AbstractSecurityWebApplicationInitializer {
+	public SecurityInitialization() { }
+}
+```
+3. Create `.\src\main\java\myapp\security\SecurityConfiguration.java`:
+```java
+package myapp.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import static org.springframework.security.config.Customizer.withDefaults;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfiguration {
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.authorizeHttpRequests((authorize) -> authorize
+					.anyRequest().authenticated()
+					// .requestMatchers("/jsp/**").hasRole("USER")
+					// .anyRequest().permitAll()
+			)
+			.httpBasic(withDefaults())
+			.formLogin(withDefaults());
+		return http.build();
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		UserDetails user = User.withDefaultPasswordEncoder()
+				.username("user")
+				.password("1234")
+				.roles("USER")
+				.build();
+		return new InMemoryUserDetailsManager(user);
+	}
+}
+```
+   - To register multiple users, just create new UserDetails and pass it to the constructor as well, it accepts varargs.
+
+Now you will have to log in to view any page of your web application.
+### Sources
+* [Spring Security Reference: Java Configuration](https://docs.spring.io/spring-security/reference/6.0.0/servlet/configuration/java.html)
