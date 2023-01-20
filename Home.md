@@ -345,3 +345,25 @@ templateEngine.addDialect(new SpringSecurityDialect());
 <p>Your name is <label th:text="${#authentication.name}" />, if I'm not mistaken. 🔑</p>
 ```
 4. Visit http://localhost:8080/thy, if you're logged in your username will be displayed.
+###### Sources
+* [thymeleaf.org: Thymeleaf + Spring Security](https://www.thymeleaf.org/ecosystem.html#thymeleaf-spring-security)
+### Spring Security + JSP
+1. Add this dependency to your `pom.xml`:
+```xml
+<dependency>
+	<groupId>org.springframework.security</groupId>
+	<artifactId>spring-security-taglibs</artifactId>
+	<version>${spring-security.version}</version>
+</dependency>
+```
+2. Add this line above `<html>` tag in `greeting.jsp`:
+```jsp
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+```
+3. Add this line in `greeting.jsp`/`<html>/<body>`:
+```jsp
+<p>Here is your username: <sec:authentication property="name" />.</p>
+```
+4. Visit http://localhost:8080/jsp, if you're logged in your username will be displayed.
+###### Sources
+* [Spring Security Reference: JSP Tag Libraries](https://docs.spring.io/spring-security/reference/servlet/integrations/jsp-taglibs.html)
