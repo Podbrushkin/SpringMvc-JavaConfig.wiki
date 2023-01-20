@@ -147,7 +147,7 @@ public String greetJsp(ModelMap model) {
 	</body>
 </html>
 ```
-4. Visit `http://localhost:8080/jsp`.
+4. Visit http://localhost:8080/jsp.
 ### Sources
 * [Spring Reference: Web on Servlet Stack - JSP and JSTL](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-view-jsp)
 
@@ -367,3 +367,72 @@ templateEngine.addDialect(new SpringSecurityDialect());
 4. Visit http://localhost:8080/jsp, if you're logged in your username will be displayed.
 ###### Sources
 * [Spring Security Reference: JSP Tag Libraries](https://docs.spring.io/spring-security/reference/servlet/integrations/jsp-taglibs.html)
+# Logging
+In any of your classes you can use this built-in logger right-away:
+```java
+import org.apache.commons.logging.*;
+// ...
+private final Log log = LogFactory.getLog(getClass());
+```
+But if you'll want to use log4j2, you'll need to add it's library to dependencies and `log4j2.xml` to classpath:
+1. Add this dependency to your `pom.xml`:
+```xml
+<dependency>
+	<groupId>org.apache.logging.log4j</groupId>
+	<artifactId>log4j-core</artifactId>
+	<version>2.19.0</version>
+</dependency>
+```
+2. Create `.\src\main\resources\log4j2.xml`:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+		<Console name="LogToConsoleFull" target="SYSTEM_OUT">
+            <PatternLayout pattern="%highlight{[%level] %logger.%method()}{trace=bright cyan} %msg%n"
+				disableAnsi="false" charset="866"/>
+        </Console>
+		<Console name="LogToConsole" target="SYSTEM_OUT">
+            <PatternLayout pattern="%highlight{[%-20.-40maxLen{%level] %logger{1}.%method()}{}}{trace=bright cyan} %msg%n"
+				disableAnsi="false" charset="866"/>
+        </Console>
+		<Console name="LogToConsoleBrief" target="SYSTEM_OUT">
+            <PatternLayout pattern="%highlight{[%level] %logger{1.}}{trace=bright cyan} %msg%n"
+				disableAnsi="false" charset="866"/>
+        </Console>
+		<Console name="LogToConsoleTiny" target="SYSTEM_OUT">
+            <PatternLayout pattern="%highlight{[%level]}{trace=bright cyan} %msg%n"
+				disableAnsi="false" charset="866"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Logger name="myapp" level="trace" additivity="false">
+            <AppenderRef ref="LogToConsoleTiny"/>
+        </Logger>
+        <Root level="info">
+            <AppenderRef ref="LogToConsoleTiny"/>
+        </Root>
+    </Loggers>
+</Configuration>
+```
+3. In any of your classes, use `org.apache.commons.*` package to write logs as with the built-in logger, Spring will now use log4j2 under the hood.
+
+But if you'll want to use log4j2 through slf4j interface, here's what you'll need to do:
+1. Remove `log4j-core` dependency if you have it;
+2. Add this dependency higher than Thymeleaf dependency:
+```xml
+<dependency>
+	<groupId>org.apache.logging.log4j</groupId>
+	<artifactId>log4j-slf4j-impl</artifactId>
+	<version>2.19.0</version>
+</dependency>
+```
+3. In any of your classes, use slf4j interface:
+```java
+import org.slf4j.*;
+// ...
+private final Logger log = LoggerFactory.getLogger(getClass());
+```
+Now you also can manage Thymeleaf logs as well, since it uses slf4j internally.
+### Sources
+* [Spring Reference: Logging](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#spring-jcl)
