@@ -324,3 +324,24 @@ public class SecurityConfiguration {
 Now you will have to log in to view any page of your web application.
 ### Sources
 * [Spring Security Reference: Java Configuration](https://docs.spring.io/spring-security/reference/6.0.0/servlet/configuration/java.html)
+
+### Spring Security + Thymeleaf
+1. To your `pom.xml` add this dependency:
+```xml
+<dependency>
+	<groupId>org.thymeleaf.extras</groupId>
+	<artifactId>thymeleaf-extras-springsecurity6</artifactId>
+	<version>3.1.0.RELEASE</version>
+</dependency>
+```
+2. In `WebConfig#templateEngine()` register new dialect:
+```java
+import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
+// ...
+templateEngine.addDialect(new SpringSecurityDialect());
+```
+3. To your `hello.html`/`<html>/<body>` add this line:
+```html
+<p>Your name is <label th:text="${#authentication.name}" />, if I'm not mistaken. 🔑</p>
+```
+4. Visit http://localhost:8080/thy, if you're logged in your username will be displayed.
