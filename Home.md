@@ -436,3 +436,57 @@ private final Logger log = LoggerFactory.getLogger(getClass());
 Now you also can manage Thymeleaf logs as well, since it uses slf4j internally.
 ### Sources
 * [Spring Reference: Logging](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#spring-jcl)
+
+# Internationalization
+1. To `WebConfig.java` add these beans and an interceptor:
+```java
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import java.util.Locale;
+// ...
+@Bean
+public ResourceBundleMessageSource messageSource() {
+	var messageSource = new ResourceBundleMessageSource();
+	messageSource.setDefaultEncoding("UTF-8");
+	messageSource.setBasename("messages");
+	return messageSource;
+}
+@Bean
+public SessionLocaleResolver localeResolver() {
+	var localeResolver = new SessionLocaleResolver();
+	localeResolver.setDefaultLocale(Locale.ENGLISH);
+	return localeResolver;
+}
+@Override
+public void addInterceptors(final InterceptorRegistry registry) {
+	var localeChangeInterceptor = new LocaleChangeInterceptor();
+	localeChangeInterceptor.setParamName("lang");
+	registry.addInterceptor(localeChangeInterceptor);
+}
+```
+2. Create `src\main\resources\messages_en.properties`:
+```
+welcome=You are welcome!
+```
+3. Create `src\main\resources\messages_ru.properties`:
+```
+welcome=Добро пожаловать!
+```
+4. In your Thymeleaf template `*.html`/`<html>/<body>` add this line:
+```html
+<h2 th:text="#{welcome}">Welcome</h2>
+```
+5. In your `greeting.jsp` add these lines:
+```jsp
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<...>
+<h2><spring:message code="welcome" /></h2>
+```
+6. Visit these pages and change language of message by appending `?lang=ru` or `?lang=en` parameters to URL.
+### Sources
+* [Spring Reference: Session Resolver and Locale Interceptor](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-localeresolver-session)
+* [Spring Reference: I18n using MessageSource](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#context-functionality-messagesource)
+* [baeldung: MVC Interceptors Java Config](https://www.baeldung.com/spring-mvc-handlerinterceptor#Configuration)
+* [mkyong: Spring MVC i18n example](https://mkyong.com/spring-mvc/spring-mvc-internationalization-example/)
