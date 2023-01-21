@@ -490,3 +490,47 @@ welcome=Добро пожаловать!
 * [Spring Reference: I18n using MessageSource](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#context-functionality-messagesource)
 * [baeldung: MVC Interceptors Java Config](https://www.baeldung.com/spring-mvc-handlerinterceptor#Configuration)
 * [mkyong: Spring MVC i18n example](https://mkyong.com/spring-mvc/spring-mvc-internationalization-example/)
+# Aspects
+1. Add this dependency to your `pom.xml`:
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-aspects</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+```
+2. To `WebConfig.java` add this annotation:
+```java
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
+// ...
+@EnableAspectJAutoProxy
+public class WebConfig implements WebMvcConfigurer {
+```
+3. Create `.\src\main\java\myapp\aop\LoggingAspect.java`:
+```java
+package myapp.aop;
+
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.ProceedingJoinPoint; 
+import org.springframework.stereotype.Component;
+import org.slf4j.*;
+
+@Aspect
+@Component
+public class LoggingAspect {
+
+	private final Logger log = LoggerFactory.getLogger(getClass());
+
+	@Around("execution(* *.controller.*.*(..))")
+	public Object log(ProceedingJoinPoint joinPoint) throws Throwable {
+		log.trace("Before {} call", joinPoint.getSignature());
+		var obj = joinPoint.proceed();
+		log.trace("After {} call", joinPoint.getSignature());
+		return obj;
+	}
+}
+```
+   * Your logging library may differ, consult **Logging** section on this page;
+
+Now every invocation of every method from `*.controller` package will be surrounded by corresponding log messages.
