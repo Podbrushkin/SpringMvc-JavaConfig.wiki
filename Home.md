@@ -584,3 +584,83 @@ Starting embedded database: url='jdbc:h2:mem:dataSource;DB_CLOSE_DELAY=-1;DB_CLO
 ```
 ### Sources
 * [Spring Reference: Creating an Embedded Database Programmatically](https://docs.spring.io/spring-framework/docs/current/reference/html/data-access.html#jdbc-embedded-database-java)
+# JdbcTemplate
+JdbcTemplate doesn't need any explicit configuration. You'll need only `spring-jdbc` dependency and datasource bean, which you've already got in previous section. This is an example of how to use JdbcTemplate:
+1. Create `.\src\main\java\myapp\model\Message.java`:
+```java
+package myapp.model;
+public record Message(Long id, String content) {}
+```
+2. Create `.\src\main\java\myapp\service\MessageService.java`:
+```java
+package myapp.service;
+
+import myapp.model.Message;
+import myapp.repository.MessageJdbcDaoImpl;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+
+@Component
+public class MessageService {
+	
+	@Autowired
+	private MessageJdbcDaoImpl messageJdbcDao;
+	
+	public List<Message> findAll() {
+		return messageJdbcDao.findAll();
+	}
+}
+```
+3. Create `src\main\java\myapp\repository\MessageJdbcDaoImpl.java`:
+```java
+package myapp.repository;
+
+import org.springframework.stereotype.Repository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import myapp.model.Message;
+import javax.sql.DataSource;
+import java.util.List;
+
+@Repository
+public class MessageJdbcDaoImpl {
+	
+	JdbcTemplate jdbcTemplate;
+	
+	private final RowMapper<Message> messageRowMapper = (resultSet, rowNum) -> {
+		return 
+			new Message(resultSet.getLong("id"), resultSet.getString("content"));
+	};
+	
+	@Autowired
+	public MessageJdbcDaoImpl(DataSource dataSource) {
+		jdbcTemplate = new JdbcTemplate(dataSource);
+	}
+
+	public List<Message> findAll() {
+		String query = "select * from Message";
+		
+		List<Message> result = 
+			jdbcTemplate.query(query, messageRowMapper);
+		
+		return result;
+	}
+}
+```
+4. In your `MainController.java` add this import, class variable and a method:
+```java
+import myapp.service.MessageService;
+import org.springframework.beans.factory.annotation.Autowired;
+// ...
+@Autowired
+private MessageService messageService;
+// ...
+@GetMapping("/messages")
+public String messages(ModelMap model) {
+	model.put("msg", messageService.findAll());
+	return "hello.html";
+}
+```
+5. Visit https://localhost:8080/messages and you will see contents of your *Message* table.
