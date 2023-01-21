@@ -534,3 +534,53 @@ public class LoggingAspect {
    * Your logging library may differ, consult **Logging** section on this page;
 
 Now every invocation of every method from `*.controller` package will be surrounded by corresponding log messages.
+# DataSource: H2 Embedded Database
+Regardless of what technology you will choose for your application to interact with database, you will need a datasource bean. For convenience, this project uses embedded H2 database, and this section will show you how to enable it and get it's datasource bean.
+1. Add these dependencies to your `pom.xml`:
+```xml
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-jdbc</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+<dependency>
+	<groupId>com.h2database</groupId>
+	<artifactId>h2</artifactId>
+	<version>2.1.214</version>
+</dependency>
+```
+2. Add this bean to `WebConfig.java`:
+```java
+import javax.sql.DataSource;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+// ...
+@Bean
+public DataSource dataSource() {
+	return new EmbeddedDatabaseBuilder()
+		.setType(EmbeddedDatabaseType.H2)
+		.addScript("classpath:schema.sql")
+		.addScript("classpath:data.sql")
+		.build();
+}
+```
+3. Create `.\src\main\resources\schema.sql`:
+```sql
+create table if not exists Message (
+	id int auto_increment unique not null,
+	content varchar(255) not null
+);
+```
+4. Create `.\src\main\resources\data.sql`:
+```sql
+INSERT INTO message (content) VALUES 
+	('Prune juice 🍇'),
+	('Буря мглою небо кроет...')
+;
+```
+Now if you will start your application you will see a log:
+```
+Starting embedded database: url='jdbc:h2:mem:dataSource;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=false', username='sa'
+```
+### Sources
+* [Spring Reference: Creating an Embedded Database Programmatically](https://docs.spring.io/spring-framework/docs/current/reference/html/data-access.html#jdbc-embedded-database-java)
