@@ -677,3 +677,77 @@ public String messageSave(@RequestParam(required=true) String content) {
 }
 ```
 5. Visit https://localhost:8080/messages and you will see contents of your *Message* table. Create new message by sending it's content as request parameter: https://localhost:8080/messages/new?content=ThisShouldWork
+
+# REST
+1. Add this dependency to `pom.xml`:
+```xml
+<dependency>
+	<groupId>com.fasterxml.jackson.core</groupId>
+	<artifactId>jackson-databind</artifactId>
+	<version>2.14.1</version>
+</dependency>
+```
+2. Add this method to `WebConfig.java`:
+```java
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import java.util.List;
+import java.nio.charset.Charset;
+// ...
+@Override
+public void configureMessageConverters(List<HttpMessageConverter<?>> messageConverters) {
+	var messageConverter = new MappingJackson2HttpMessageConverter();
+	// messageConverter.setDefaultCharset(Charset.forName("UTF-8")); //doesn't help anyway
+	messageConverters.add(messageConverter);
+}
+```
+3. Create `.\src\main\java\myapp\rest\MainRest.java`:
+```java
+package myapp.rest;
+
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import myapp.model.*;
+import myapp.service.MessageService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@RestController
+@RequestMapping("/rest")
+public class MainRest {
+	
+	@Autowired
+	private MessageService messageService;
+
+	@GetMapping("/messages")
+	List<Message> messages() {
+		return messageService.findAll();
+	}
+	@PostMapping(value="/messages")	//, consumes="application/json;charset=UTF-8"
+	void saveMessage(@RequestBody Message message) {
+		messageService.save(message);
+	}
+}
+```
+4. In `SecurityConfiguration#securityFilterChain()` add `csrf().disable()` statement like that:
+```java
+http
+	.authorizeHttpRequests((authorize) -> authorize
+			// .anyRequest().authenticated()
+			// .requestMatchers("/jsp/**").hasRole("USER")
+			.anyRequest().permitAll()
+	)
+	.httpBasic(withDefaults())
+	.formLogin(withDefaults())
+	.csrf().disable();
+return http.build();
+```
+Now http://localhost:8080/rest/messages will show all your messages in json format, and you can create new messages by sending them to the same address through curl or PowerShell:
+```
+curl -X POST --data '{"content":"in curl send latin text only"}' http://localhost:8080/rest/messages --header 'Content-Type: Application/Json'
+Invoke-WebRequest -Uri http://localhost:8080/rest/messages -Method POST -ContentType 'application/json;charset=utf-8' -Body '{"content":"In pwsh you can use all UTF8 characters 😀"}'
+```
