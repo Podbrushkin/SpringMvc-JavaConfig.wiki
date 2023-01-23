@@ -610,7 +610,9 @@ public class MessageService {
 	public List<Message> findAll() {
 		return messageJdbcDao.findAll();
 	}
-}
+	public void save(Message message) {
+		messageJdbcDao.save(message);
+	}}
 ```
 3. Create `src\main\java\myapp\repository\MessageJdbcDaoImpl.java`:
 ```java
@@ -647,12 +649,18 @@ public class MessageJdbcDaoImpl {
 		
 		return result;
 	}
+	public void save(Message message) {
+		var query = "INSERT INTO message (content) VALUES (?)";
+		jdbcTemplate.update(query, message.content());
+	}
 }
 ```
-4. In your `MainController.java` add this import, class variable and a method:
+4. In your `MainController.java` add this imports, class variable and a method:
 ```java
 import myapp.service.MessageService;
 import org.springframework.beans.factory.annotation.Autowired;
+import myapp.model.*;
+import org.springframework.web.bind.annotation.RequestParam;
 // ...
 @Autowired
 private MessageService messageService;
@@ -662,5 +670,10 @@ public String messages(ModelMap model) {
 	model.put("msg", messageService.findAll());
 	return "hello.html";
 }
+@GetMapping("/messages/new")
+public String messageSave(@RequestParam(required=true) String content) {
+	messageService.save(new Message(null, content));
+	return "hello.html";
+}
 ```
-5. Visit https://localhost:8080/messages and you will see contents of your *Message* table.
+5. Visit https://localhost:8080/messages and you will see contents of your *Message* table. Create new message by sending it's content as request parameter: https://localhost:8080/messages/new?content=ThisShouldWork
