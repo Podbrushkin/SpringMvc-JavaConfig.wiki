@@ -751,3 +751,57 @@ Now http://localhost:8080/rest/messages will show all your messages in json form
 curl -X POST --data '{"content":"in curl send latin text only"}' http://localhost:8080/rest/messages --header 'Content-Type: Application/Json'
 Invoke-WebRequest -Uri http://localhost:8080/rest/messages -Method POST -ContentType 'application/json;charset=utf-8' -Body '{"content":"In pwsh you can use all UTF8 characters 😀"}'
 ```
+# Hibernate Configuration
+At this point you should have a working **dataSource** bean.
+
+1. Add these dependencies to `pom.xml`:
+```xml
+<dependency>
+	<groupId>org.hibernate.orm</groupId>
+	<artifactId>hibernate-core</artifactId>
+	<version>6.2.0.CR1</version>
+</dependency>
+<dependency>
+	<groupId>org.springframework</groupId>
+	<artifactId>spring-orm</artifactId>
+	<version>${spring.version}</version>
+</dependency>
+```
+2. Add these beans and class-level annotation to `WebConfig.java`:
+```java
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
+import org.springframework.orm.hibernate5.HibernateTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.hibernate.SessionFactory;
+// ...
+@EnableTransactionManagement
+// ...
+@Bean
+public LocalSessionFactoryBean sessionFactory(DataSource dataSource) {
+	var sessionFactory = new LocalSessionFactoryBean();
+	sessionFactory.setDataSource(dataSource);
+	sessionFactory.setPackagesToScan("myapp.model");
+	// sessionFactory.setHibernateProperties(hibernateProperties());
+	return sessionFactory;
+}
+@Bean
+public PlatformTransactionManager hibernateTransactionManager(SessionFactory sessionFactory) {
+	var transactionManager = new HibernateTransactionManager();
+	transactionManager.setSessionFactory(sessionFactory);
+	return transactionManager;
+}
+```
+Now you can create Entity classes with annotations from `jakarta.persistence` package and use SessionFactory or EntityManager in your dao layer:
+```java
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.EntityManager;
+@PersistenceContext
+EntityManager em;
+// or...
+import org.hibernate.SessionFactory;
+@Autowired
+SessionFactory;
+```
+### Sources
+* [baeldung: Bootstrapping Hibernate 5 with Spring](https://www.baeldung.com/hibernate-5-spring)
