@@ -276,3 +276,35 @@ Use any of the above combinations. Instead of downloading `.jar` files, create t
   </dependencies>
 </project>
 ```
+
+Run your application with `mvn clean compile exec:java` command. If you will need to run this goal in VSCode, add following plugin section after `</dependency>` tag, otherwise you may be not able to choose **exec:java** goal:
+```xml
+<build>
+	<pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>3.1.0</version>
+			</plugin>
+		</plugins>
+	</pluginManagement>
+</build>
+```
+
+## Maven Encoding Issue
+
+You may encounter your application fails to output some unicode characters to console under Windows platform when you run it with Maven, even though when you execute your app with VSCode internal functionality or manually with `java` in CMD, characters are displayed properly. To fix this issue add this method to your main class and call it from `main()`:
+```java
+public static void changeConsoleEncodingIfNeeded() {
+	var utf8 = java.nio.charset.Charset.forName("UTF-8");
+	var ibm866 = java.nio.charset.Charset.forName("IBM866");
+	if (System.console().charset().equals(ibm866) && 
+		System.out.charset().equals(utf8)) {
+			
+		System.out.println("System.out encoding is going to change. Before: АБВ");
+		System.setOut(new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, ibm866));
+		System.out.println("After: АБВ");
+	}
+}
+```
